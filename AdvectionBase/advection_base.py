@@ -1,8 +1,11 @@
 import numpy as np
+import pandas as pd
+
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.animation import FuncAnimation
 from scipy.interpolate import RegularGridInterpolator
+
 from abc import ABC, abstractmethod
 
 
@@ -260,3 +263,16 @@ class BaseAdvectionSimulation(ABC):
         plt.tight_layout()
         plt.show()
         return anim
+
+    def save_events_to_csv(self, events, filename="events.csv"):
+        """Save sampled events to a CSV file."""
+        if not events:
+            print("No events to save.")
+            return
+
+        all_events = np.concatenate(events, axis=0)
+
+        df = pd.DataFrame(all_events, columns=["x", "y", "t"])
+
+        df.to_csv(filename, index=False)
+        print(f"Saved {len(df)} events → {filename}")

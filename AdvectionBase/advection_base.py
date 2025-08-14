@@ -37,19 +37,16 @@ class BaseAdvectionSimulation(ABC):
         pass
 
     def advect_step(self):
-        """Perform one advection step using selected method"""
-        if self.method == "finite_volume":
-            self._finite_volume_step()
-        elif self.method == "ftcs":
-            self._ftcs_step()
-        elif self.method == "lax_friedrichs":
-            self._lax_friedrichs_step()
-        elif self.method == "semi_lagrangian":
-            self._semi_lagrangian_step()
-        elif self.method == "upwind":
-            self._upwind_step()
-        else:
+        method_map = {
+            'finite_volume': self._finite_volume_step,
+            'ftcs': self._ftcs_step,
+            'lax_friedrichs': self._lax_friedrichs_step,
+            'semi_lagrangian': self._semi_lagrangian_step,
+            'upwind': self._upwind_step
+        }
+        if self.method not in method_map:
             raise ValueError(f"Unknown advection method: {self.method}")
+        method_map[self.method]()
 
     def rejection_sampling(self, intensity_fn, proposal_sampler, n_candidates=None):
         """Generalized rejection sampling."""

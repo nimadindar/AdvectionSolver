@@ -201,14 +201,15 @@ class BaseAdvectionSimulation(ABC):
 
         for _ in range(self.time_steps):
             self.history.append(self.distribution.copy())
-            events = self.event_sampling()
-            self.events_history.append(events)
+            mask = self.rejection_sampling()
+            self.events_history.append(mask)
             self.advect_step()
 
     def create_animation(self, save_gif=False, filename='advection.gif'):
         """Animate the simulation."""
-        self.run_simulation()
-
+        if not self.history:  
+            raise RuntimeError("Simulation has not been run. Call run_simulation() first.")
+        
         fig, ax = plt.subplots(figsize=(12, 8))
         fig.patch.set_facecolor('black')
         ax.set_facecolor('black')
@@ -247,8 +248,9 @@ class BaseAdvectionSimulation(ABC):
             im.set_array(self.history[frame])
             time_text.set_text(f'Time: {frame * self.dt:.1f}s')
             events = self.events_history[frame]
-            ax.scatter(self.X[events], self.Y[events],
-                       color='red', s=1, alpha=0.5)
+            if events.size: 
+                ax.scatter(events[:, 0], events[:, 1],
+                        color='red', s=1, alpha=0.5)
             return [im, time_text]
 
         anim = FuncAnimation(fig, animate,
